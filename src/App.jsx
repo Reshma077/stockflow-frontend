@@ -24,6 +24,7 @@ function App() {
 
         <Route path="/edit-product/:id" element={<EditProduct />} />
 
+
         <Route path="/settings" element={<Settings />} />
       </Routes>
     </BrowserRouter>

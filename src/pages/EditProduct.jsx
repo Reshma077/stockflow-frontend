@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import api from "../services/api";
 
@@ -14,16 +14,27 @@ function EditProduct() {
     costPrice: "",
     sellingPrice: "",
     lowStockThreshold: "",
-    organizationId: 1,
+    organizationId: "",
   });
 
   useEffect(() => {
     async function loadProduct() {
       try {
         const res = await api.get(`/products/${id}`);
-        setProduct(res.data);
-      } catch (err) {
-        console.log(err);
+
+        setProduct({
+          name: res.data.name || "",
+          sku: res.data.sku || "",
+          description: res.data.description || "",
+          quantity: res.data.quantity || "",
+          costPrice: res.data.costPrice || "",
+          sellingPrice: res.data.sellingPrice || "",
+          lowStockThreshold: res.data.lowStockThreshold || "",
+          organizationId: res.data.organizationId || "",
+        });
+      } catch (error) {
+        console.log(error);
+        alert("Failed to load product");
       }
     }
 
@@ -41,81 +52,96 @@ function EditProduct() {
     e.preventDefault();
 
     try {
-      await api.put(`/products/${id}`, product);
+      await api.put(`/products/${id}`, {
+        ...product,
+        quantity: Number(product.quantity),
+        costPrice: Number(product.costPrice),
+        sellingPrice: Number(product.sellingPrice),
+        lowStockThreshold: Number(product.lowStockThreshold),
+        organizationId: Number(product.organizationId),
+      });
+
       alert("Product Updated Successfully");
       navigate("/products");
-    } catch (err) {
-      console.log(err);
+    } catch (error) {
+      console.log(error);
       alert("Update Failed");
     }
   }
 
   return (
-    <div style={{ width: "500px", margin: "40px auto" }}>
-      <h1>Edit Product</h1>
+    <div className="container">
+      <h1 style={{ textAlign: "center" }}>Edit Product</h1>
 
       <form onSubmit={handleSubmit}>
+        <label>Product Name</label>
         <input
+          type="text"
           name="name"
           value={product.name}
           onChange={handleChange}
-          placeholder="Product Name"
+          required
         />
-        <br /><br />
 
+        <label>SKU</label>
         <input
+          type="text"
           name="sku"
           value={product.sku}
           onChange={handleChange}
-          placeholder="SKU"
+          required
         />
-        <br /><br />
 
+        <label>Description</label>
         <input
+          type="text"
           name="description"
-          value={product.description || ""}
+          value={product.description}
           onChange={handleChange}
-          placeholder="Description"
         />
-        <br /><br />
 
+        <label>Quantity</label>
         <input
           type="number"
           name="quantity"
           value={product.quantity}
           onChange={handleChange}
-          placeholder="Quantity"
+          required
         />
-        <br /><br />
 
+        <label>Cost Price</label>
         <input
           type="number"
           name="costPrice"
           value={product.costPrice}
           onChange={handleChange}
-          placeholder="Cost Price"
         />
-        <br /><br />
 
+        <label>Selling Price</label>
         <input
           type="number"
           name="sellingPrice"
           value={product.sellingPrice}
           onChange={handleChange}
-          placeholder="Selling Price"
         />
-        <br /><br />
 
+        <label>Low Stock Threshold</label>
         <input
           type="number"
           name="lowStockThreshold"
           value={product.lowStockThreshold}
           onChange={handleChange}
-          placeholder="Low Stock Threshold"
         />
-        <br /><br />
 
-        <button type="submit">Update Product</button>
+        <button
+          type="submit"
+          style={{
+            width: "100%",
+            marginTop: "15px",
+          }}
+        >
+          Update Product
+        </button>
       </form>
     </div>
   );
